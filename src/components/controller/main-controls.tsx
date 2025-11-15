@@ -5,9 +5,29 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Pause, Play, Square, SkipBack, SkipForward, Volume2, VolumeX, Minimize } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
+import { useEffect, useState } from 'react';
 
 export default function MainControls() {
-  const { start, pause, stop, next, previous, isMuted, setMuted, isBlackout, setBlackout, timerStatus } = useStore();
+  const { start, pause, stop, next, previous, isMuted: isMutedInitial, setMuted, isBlackout: isBlackoutInitial, setBlackout, timerStatus } = useStore();
+  const [isMuted, setIsMuted] = useState(false);
+  const [isBlackout, setIsBlackout] = useState(false);
+
+  useEffect(() => {
+    setIsMuted(isMutedInitial);
+  }, [isMutedInitial]);
+  
+  useEffect(() => {
+    setIsBlackout(isBlackoutInitial);
+  }, [isBlackoutInitial]);
+
+  const handleMuteToggle = () => {
+    setMuted(!isMuted);
+  };
+
+  const handleBlackoutToggle = () => {
+    setBlackout(!isBlackout);
+  }
+
   const isRunning = timerStatus.state === 'running';
 
   return (
@@ -46,7 +66,7 @@ export default function MainControls() {
 
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant={isMuted ? "destructive" : "outline"} size="lg" onClick={() => setMuted(!isMuted)}>
+                    <Button variant={isMuted ? "destructive" : "outline"} size="lg" onClick={handleMuteToggle}>
                         {isMuted ? <VolumeX /> : <Volume2 />}
                     </Button>
                 </TooltipTrigger>
@@ -55,7 +75,7 @@ export default function MainControls() {
 
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant={isBlackout ? "primary" : "outline"} size="lg" onClick={() => setBlackout(!isBlackout)} className={isBlackout ? 'bg-black text-white hover:bg-gray-800' : ''}>
+                    <Button variant={isBlackout ? "primary" : "outline"} size="lg" onClick={handleBlackoutToggle} className={isBlackout ? 'bg-black text-white hover:bg-gray-800' : ''}>
                         <Minimize />
                     </Button>
                 </TooltipTrigger>
