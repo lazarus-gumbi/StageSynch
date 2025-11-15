@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/button';
 import { Expand } from 'lucide-react';
-import { type Timer, type Message } from '@/lib/types';
+import { type Timer } from '@/lib/types';
 
 const formatTime = (totalSeconds: number) => {
     const isNegative = totalSeconds < 0;
@@ -28,11 +28,10 @@ const formatTime = (totalSeconds: number) => {
 export default function FullscreenView() {
     const isHydrated = useIsHydrated();
     const { 
-        rundown, activeTimerIndex, timerStatus, isBlackout, 
-        activeMessageId, flashMessageId, messages, isMuted 
+        rundown, activeTimerIndex, timerStatus, isBlackout, isMuted 
     } = useStore();
+    
     const [currentTime, setCurrentTime] = useState<Date | null>(null);
-    const [isFlashing, setIsFlashing] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -45,22 +44,14 @@ export default function FullscreenView() {
         }
         return null;
     });
+
+    const isFlashing = useStore((state) => !!state.flashMessageId);
     
     useEffect(() => {
         setCurrentTime(new Date());
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
         return () => clearInterval(timer);
     }, []);
-
-    useEffect(() => {
-        if (flashMessageId) {
-            setIsFlashing(true);
-            const timer = setTimeout(() => setIsFlashing(false), 3000); // Corresponds to store flash duration
-            return () => clearTimeout(timer);
-        } else {
-            setIsFlashing(false);
-        }
-    }, [flashMessageId]);
 
     const getTimerDisplay = () => {
         const activeTimer = rundown[activeTimerIndex] as Timer | undefined;
@@ -128,34 +119,38 @@ export default function FullscreenView() {
                 <h2>{currentTime.toLocaleTimeString()}</h2>
             </header>
 
-            <main className={cn(
-                "transition-colors duration-300 w-full flex items-center justify-center",
-                isFlashing && (messageToDisplay?.color === 'red' ? 'bg-red-500/20' : messageToDisplay?.color === 'amber' ? 'bg-amber-500/20' : 'bg-green-500/20')
-            )}>
-                 <h1 className={cn("font-black text-[30vh] leading-none font-mono tracking-tighter", colorClass, isTimeOfDay && 'text-[20vh]')}>
-                    {time}
-                </h1>
+            <main className="w-full flex-grow flex flex-col items-center justify-center">
+                 <div className={cn(
+                    "transition-colors duration-300 w-full flex items-center justify-center rounded-lg",
+                    isFlashing && (messageToDisplay?.color === 'red' ? 'bg-red-500/20' : messageToDisplay?.color === 'amber' ? 'bg-amber-500/20' : 'bg-green-500/20')
+                 )}>
+                    <h1 className={cn("font-black text-[30vh] leading-none font-mono tracking-tighter", colorClass, isTimeOfDay && 'text-[20vh]')}>
+                        {time}
+                    </h1>
+                 </div>
             </main>
             
-            <footer className="absolute bottom-8 left-8 right-8 text-3xl text-gray-500">
-                <p>Next up: {rundown[activeTimerIndex + 1]?.title || "End of Show"}</p>
+            <footer className="absolute bottom-8 left-8 right-8 text-3xl text-gray-500 h-[15vh] flex items-end">
+                 <div className="w-full">
+                    {messageToDisplay && (
+                        <div className={cn(
+                            "w-full p-6 rounded-xl text-center text-6xl shadow-2xl transition-all duration-300 mb-4", 
+                            {
+                                'bg-green-600/90': messageToDisplay.color === 'green',
+                                'bg-amber-500/90 text-black': messageToDisplay.color === 'amber',
+                                'bg-red-600/90': messageToDisplay.color === 'red',
+                                'font-extrabold': messageToDisplay.isBold,
+                                'uppercase': messageToDisplay.isUppercase,
+                            },
+                            isFlashing && 'animate-pulse'
+                        )}>
+                            {messageToDisplay.text}
+                        </div>
+                    )}
+                    <p>Next up: {rundown[activeTimerIndex + 1]?.title || "End of Show"}</p>
+                 </div>
             </footer>
 
-            {messageToDisplay && (
-                <div className={cn(
-                    "absolute bottom-[15vh] inset-x-8 p-6 rounded-xl text-center text-6xl shadow-2xl transition-all duration-300", 
-                    {
-                        'bg-green-600/90': messageToDisplay.color === 'green',
-                        'bg-amber-500/90 text-black': messageToDisplay.color === 'amber',
-                        'bg-red-600/90': messageToDisplay.color === 'red',
-                        'font-extrabold': messageToDisplay.isBold,
-                        'uppercase': messageToDisplay.isUppercase,
-                    },
-                    isFlashing && 'animate-pulse'
-                )}>
-                    {messageToDisplay.text}
-                </div>
-            )}
             <audio ref={audioRef} src="/chime.mp3" preload="auto" />
         </div>
     );
