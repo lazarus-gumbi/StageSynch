@@ -69,6 +69,7 @@ const MessageForm = ({ message, onSave }: { message?: Message | null; onSave: ()
 
 export default function MessageEditor() {
   const { messages, sendMessage, flash, removeMessage, activeMessageId } = useStore();
+  const flashMessageId = useStore((state) => state.flashMessageId);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingMessage, setEditingMessage] = useState<Message | null>(null);
   
@@ -92,7 +93,7 @@ export default function MessageEditor() {
         <ScrollArea className="h-[400px] pr-4">
           <div className="space-y-2">
             {messages.map((msg) => (
-              <div key={msg.id} className={cn("flex items-center gap-2 p-2 rounded-lg border transition-colors", activeMessageId === msg.id ? 'bg-primary/10 border-primary' : 'hover:bg-muted')}>
+              <div key={msg.id} className={cn("flex items-center gap-2 p-2 rounded-lg border transition-colors", activeMessageId === msg.id ? 'bg-primary/10 border-primary' : 'hover:bg-muted', flashMessageId === msg.id ? 'animate-pulse' : '')}>
                 <div className="flex-grow">
                   <p className={`
                     ${msg.isBold ? 'font-bold' : ''} 
