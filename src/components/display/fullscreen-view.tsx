@@ -122,7 +122,6 @@ export default function FullscreenView() {
             <main className="w-full flex-grow flex flex-col items-center justify-center">
                  <div className={cn(
                     "transition-colors duration-300 w-full flex items-center justify-center rounded-lg",
-                    isFlashing && (messageToDisplay?.color === 'red' ? 'bg-red-500/20' : messageToDisplay?.color === 'amber' ? 'bg-amber-500/20' : 'bg-green-500/20')
                  )}>
                     <h1 className={cn("font-black text-[30vh] leading-none font-mono tracking-tighter", colorClass, isTimeOfDay && 'text-[20vh]')}>
                         {time}
@@ -130,15 +129,15 @@ export default function FullscreenView() {
                  </div>
             </main>
             
-            <footer className="absolute bottom-8 left-8 right-8 text-3xl text-gray-500 h-[15vh] flex items-end">
+            <footer className="absolute bottom-8 left-8 right-8 text-3xl text-gray-500 h-[25vh] flex flex-col justify-end">
                  <div className="w-full">
                     {messageToDisplay && (
                         <div className={cn(
                             "w-full p-6 rounded-xl text-center text-6xl shadow-2xl transition-all duration-300 mb-4", 
                             {
-                                'bg-green-600/90': messageToDisplay.color === 'green',
+                                'bg-green-600/90 text-white': messageToDisplay.color === 'green',
                                 'bg-amber-500/90 text-black': messageToDisplay.color === 'amber',
-                                'bg-red-600/90': messageToDisplay.color === 'red',
+                                'bg-red-600/90 text-white': messageToDisplay.color === 'red',
                                 'font-extrabold': messageToDisplay.isBold,
                                 'uppercase': messageToDisplay.isUppercase,
                             },
@@ -147,8 +146,8 @@ export default function FullscreenView() {
                             {messageToDisplay.text}
                         </div>
                     )}
-                    <p>Next up: {rundown[activeTimerIndex + 1]?.title || "End of Show"}</p>
                  </div>
+                 <p>Next up: {rundown[activeTimerIndex + 1]?.title || "End of Show"}</p>
             </footer>
 
             <audio ref={audioRef} src="/chime.mp3" preload="auto" />
