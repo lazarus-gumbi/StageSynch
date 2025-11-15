@@ -31,7 +31,7 @@ export default function FullscreenView() {
         rundown, activeTimerIndex, timerStatus, isBlackout, 
         activeMessageId, flashMessageId, messages, isMuted 
     } = useStore();
-    const [currentTime, setCurrentTime] = useState(new Date());
+    const [currentTime, setCurrentTime] = useState<Date | null>(null);
     const [isFlashing, setIsFlashing] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const audioRef = useRef<HTMLAudioElement>(null);
@@ -40,6 +40,7 @@ export default function FullscreenView() {
     const message = messages.find(m => m.id === activeMessageId || m.id === flashMessageId);
     
     useEffect(() => {
+        setCurrentTime(new Date());
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
         return () => clearInterval(timer);
     }, []);
@@ -58,7 +59,7 @@ export default function FullscreenView() {
         if (!activeTimer) return { time: "00:00", colorClass: "text-white" };
 
         if (activeTimer.type === 'timeOfDay') {
-            return { time: currentTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }), colorClass: "text-white" };
+            return { time: currentTime?.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }) || '00:00:00', colorClass: "text-white" };
         }
         
         let remainingMs = 0;
@@ -97,7 +98,7 @@ export default function FullscreenView() {
         containerRef.current?.requestFullscreen();
     };
 
-    if (!isHydrated) {
+    if (!isHydrated || !currentTime) {
         return <div className="bg-black w-screen h-screen"></div>;
     }
 
