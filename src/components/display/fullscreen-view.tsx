@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/button';
 import { Expand } from 'lucide-react';
-import { type Timer } from '@/lib/types';
+import { type Timer, type Message } from '@/lib/types';
 
 const formatTime = (totalSeconds: number) => {
     const isNegative = totalSeconds < 0;
@@ -37,7 +37,7 @@ export default function FullscreenView() {
     const audioRef = useRef<HTMLAudioElement>(null);
 
     const activeTimer = rundown[activeTimerIndex] as Timer | undefined;
-    const message = messages.find(m => m.id === activeMessageId || m.id === flashMessageId);
+    const message = messages.find(m => m.id === activeMessageId) || messages.find(m => m.id === flashMessageId);
     
     useEffect(() => {
         setCurrentTime(new Date());
