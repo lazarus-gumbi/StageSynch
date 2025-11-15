@@ -36,8 +36,15 @@ export default function FullscreenView() {
     const containerRef = useRef<HTMLDivElement>(null);
     const audioRef = useRef<HTMLAudioElement>(null);
 
-    const activeTimer = rundown[activeTimerIndex] as Timer | undefined;
-    const message = messages.find(m => m.id === activeMessageId) || messages.find(m => m.id === flashMessageId);
+    const messageToDisplay = useStore((state) => {
+        if (state.flashMessageId) {
+            return state.messages.find((m) => m.id === state.flashMessageId);
+        }
+        if (state.activeMessageId) {
+            return state.messages.find((m) => m.id === state.activeMessageId);
+        }
+        return null;
+    });
     
     useEffect(() => {
         setCurrentTime(new Date());
@@ -56,6 +63,7 @@ export default function FullscreenView() {
     }, [flashMessageId]);
 
     const getTimerDisplay = () => {
+        const activeTimer = rundown[activeTimerIndex] as Timer | undefined;
         if (!activeTimer) return { time: "00:00", colorClass: "text-white" };
 
         if (activeTimer.type === 'timeOfDay') {
@@ -107,6 +115,7 @@ export default function FullscreenView() {
     }
 
     const { time, colorClass } = getTimerDisplay();
+    const activeTimer = rundown[activeTimerIndex] as Timer | undefined;
     const isTimeOfDay = activeTimer?.type === 'timeOfDay';
 
     return (
@@ -121,7 +130,7 @@ export default function FullscreenView() {
 
             <main className={cn(
                 "transition-colors duration-300 w-full flex items-center justify-center",
-                isFlashing && (message?.color === 'red' ? 'bg-red-500/20' : message?.color === 'amber' ? 'bg-amber-500/20' : 'bg-green-500/20')
+                isFlashing && (messageToDisplay?.color === 'red' ? 'bg-red-500/20' : messageToDisplay?.color === 'amber' ? 'bg-amber-500/20' : 'bg-green-500/20')
             )}>
                  <h1 className={cn("font-black text-[30vh] leading-none font-mono tracking-tighter", colorClass, isTimeOfDay && 'text-[20vh]')}>
                     {time}
@@ -132,19 +141,19 @@ export default function FullscreenView() {
                 <p>Next up: {rundown[activeTimerIndex + 1]?.title || "End of Show"}</p>
             </footer>
 
-            {message && (
+            {messageToDisplay && (
                 <div className={cn(
                     "absolute bottom-[15vh] inset-x-8 p-6 rounded-xl text-center text-6xl shadow-2xl transition-all duration-300", 
                     {
-                        'bg-green-600/90': message.color === 'green',
-                        'bg-amber-500/90 text-black': message.color === 'amber',
-                        'bg-red-600/90': message.color === 'red',
-                        'font-extrabold': message.isBold,
-                        'uppercase': message.isUppercase,
+                        'bg-green-600/90': messageToDisplay.color === 'green',
+                        'bg-amber-500/90 text-black': messageToDisplay.color === 'amber',
+                        'bg-red-600/90': messageToDisplay.color === 'red',
+                        'font-extrabold': messageToDisplay.isBold,
+                        'uppercase': messageToDisplay.isUppercase,
                     },
                     isFlashing && 'animate-pulse'
                 )}>
-                    {message.text}
+                    {messageToDisplay.text}
                 </div>
             )}
             <audio ref={audioRef} src="/chime.mp3" preload="auto" />
