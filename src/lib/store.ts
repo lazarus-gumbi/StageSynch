@@ -10,17 +10,9 @@ const defaultTimer: Timer = {
   isOverrunAllowed: true,
 };
 
-const defaultMessage: Message = {
-    id: crypto.randomUUID(),
-    text: "Please stand by",
-    color: 'amber',
-    isBold: true,
-    isUppercase: true,
-}
-
 const initialState: AppState = {
   rundown: [defaultTimer],
-  messages: [defaultMessage],
+  messages: [],
   activeTimerIndex: 0,
   timerStatus: {
     state: 'idle',
