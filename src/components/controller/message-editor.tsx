@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -11,7 +12,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Edit, MessageSquare, PlusCircle, Send, Trash2, Zap } from 'lucide-react';
+import { Edit, MessageSquare, PlusCircle, Send, Trash2, Zap, XCircle } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const MessageForm = ({ message, onSave }: { message?: Message | null; onSave: () => void }) => {
   const [text, setText] = useState(message?.text || '');
@@ -66,7 +68,7 @@ const MessageForm = ({ message, onSave }: { message?: Message | null; onSave: ()
 };
 
 export default function MessageEditor() {
-  const { messages, sendMessage, flash, removeMessage } = useStore();
+  const { messages, sendMessage, flash, removeMessage, activeMessageId } = useStore();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingMessage, setEditingMessage] = useState<Message | null>(null);
   
@@ -90,7 +92,7 @@ export default function MessageEditor() {
         <ScrollArea className="h-[400px] pr-4">
           <div className="space-y-2">
             {messages.map((msg) => (
-              <div key={msg.id} className="flex items-center gap-2 p-2 rounded-lg border hover:bg-muted">
+              <div key={msg.id} className={cn("flex items-center gap-2 p-2 rounded-lg border transition-colors", activeMessageId === msg.id ? 'bg-primary/10 border-primary' : 'hover:bg-muted')}>
                 <div className="flex-grow">
                   <p className={`
                     ${msg.isBold ? 'font-bold' : ''} 
@@ -100,7 +102,13 @@ export default function MessageEditor() {
                     ${msg.color === 'green' ? 'text-green-500' : ''}
                   `}>{msg.text}</p>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => sendMessage(msg.id)}><Send className="w-4 h-4" /></Button>
+
+                {activeMessageId === msg.id ? (
+                  <Button variant="destructive" size="icon" onClick={() => sendMessage(null)}><XCircle className="w-4 h-4" /></Button>
+                ) : (
+                  <Button variant="ghost" size="icon" onClick={() => sendMessage(msg.id)}><Send className="w-4 h-4" /></Button>
+                )}
+
                 <Button variant="ghost" size="icon" onClick={() => flash(msg.id)}><Zap className="w-4 h-4" /></Button>
                 
                 <Dialog>
@@ -124,7 +132,7 @@ export default function MessageEditor() {
       <CardFooter className="flex gap-2">
         <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
             <DialogTrigger asChild>
-                 <Button onClick={handleAddNew} className="w-full"><PlusCircle className="mr-2"/>Add Message</Button>
+                 <Button onClick={handleAddNew} className="w-full"><PlusCircle className="mr-2"/>Add New Message</Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
@@ -133,7 +141,9 @@ export default function MessageEditor() {
                 <MessageForm message={editingMessage} onSave={() => setIsFormOpen(false)} />
             </DialogContent>
         </Dialog>
-        <Button variant="outline" className="w-full" onClick={() => sendMessage(null)}>Clear Message</Button>
+        <Button variant="destructive" className="w-full" onClick={() => sendMessage(null)} disabled={!activeMessageId}>
+          <XCircle className="mr-2"/>Clear Message
+        </Button>
       </CardFooter>
     </Card>
   );
