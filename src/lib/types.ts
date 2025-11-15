@@ -1,4 +1,5 @@
 
+
 export interface Timer {
   id: string;
   title: string;
@@ -75,5 +76,5 @@ export type StageSyncStore = AppState & AppActions;
 // For sync channel
 export type SyncMessage = {
   type: 'state-update';
-  payload: AppState;
+  payload: Omit<AppState, '_timerInterval'>;
 };

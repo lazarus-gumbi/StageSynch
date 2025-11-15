@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef } from 'react';
@@ -7,9 +8,9 @@ import { IDB_KEY, SYNC_CHANNEL } from '@/lib/constants';
 import { type AppState, type SyncMessage } from '@/lib/types';
 
 // This function strips non-serializable parts from the state
-const getSerializableState = (state: AppState): AppState => {
+const getSerializableState = (state: AppState): Omit<AppState, '_timerInterval'> => {
   const { _timerInterval, ...rest } = state;
-  return rest as AppState;
+  return rest;
 };
 
 export function useSyncChannel() {
@@ -61,17 +62,45 @@ export function useSyncChannel() {
   useEffect(() => {
     if (!isHydrated) return;
 
-    const unsubscribe = useStore.subscribe((state, prevState) => {
-      const serializableState = getSerializableState(state);
+    const unsubscribe = useStore.subscribe((state) => {
+      // Create a shallow copy and remove non-serializable parts
+      const stateToBroadcast = { ...state };
+      
+      // These are functions and should not be serialized
+      delete (stateToBroadcast as any).start;
+      delete (stateToBroadcast as any).pause;
+      delete (stateToBroadcast as any).stop;
+      delete (stateToBroadcast as any).next;
+      delete (stateToBroadcast as any).previous;
+      delete (stateToBroadcast as any).jumpTo;
+      delete (stateToBroadcast as any).addTimer;
+      delete (stateToBroadcast as any).updateTimer;
+      delete (stateToBroadcast as any).removeTimer;
+      delete (stateToBroadcast as any).setRundown;
+      delete (stateToBroadcast as any).importRundown;
+      delete (stateToBroadcast as any).addMessage;
+      delete (stateToBroadcast as any).updateMessage;
+      delete (stateToBroadcast as any).removeMessage;
+      delete (stateToBroadcast as any).sendMessage;
+      delete (stateToBroadcast as any).flash;
+      delete (stateToBroadcast as any).setBlackout;
+      delete (stateToBroadcast as any).setMuted;
+      delete (stateToBroadcast as any).setHydrated;
+      delete (stateToBroadcast as any)._updateTimer;
+      delete (stateToBroadcast as any)._clearTimerInterval;
+      delete (stateToBroadcast as any)._setTimerInterval;
+
+      // This is an interval ID which is not serializable
+      delete (stateToBroadcast as any)._timerInterval;
 
       // Persist state to IndexedDB
-      set(IDB_KEY, serializableState);
+      set(IDB_KEY, stateToBroadcast);
 
       // Broadcast state to other tabs
       if (channel.current) {
         const message: SyncMessage = {
           type: 'state-update',
-          payload: serializableState,
+          payload: stateToBroadcast,
         };
         channel.current.postMessage(message);
       }
